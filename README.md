@@ -4,6 +4,8 @@ Aplicação front-end para controle de estacionamento de um condomínio, desenvo
 
 O projeto foi construído **apenas com HTML, CSS e JavaScript puro**, sem frameworks, bibliotecas externas, etapas de build ou dependências de instalação.
 
+> **Versão atual em React:** o desafio seguinte, que recria esta aplicação com ReactJS, está em [`estacionamento-react/`](./estacionamento-react/) e possui documentação própria em [`estacionamento-react/README.md`](./estacionamento-react/README.md).
+
 ---
 
 ## Sumário
