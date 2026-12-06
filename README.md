@@ -1,18 +1,18 @@
 # Estacionamento Vista Verde
 
-Aplicação front-end para controle de estacionamento de um condomínio, desenvolvida como desafio da disciplina de Desenvolvimento de Web. O sistema permite cadastrar reservas de vagas, consultar as vagas cadastradas, remover reservas e visualizar a disponibilidade do estacionamento.
+Aplicação front-end para controle de estacionamento de um condomínio, desenvolvida como desafio da disciplina de Desenvolvimento de Web. O sistema permite cadastrar reservas de vagas, listar as vagas cadastradas, remover reservas e visualizar as vagas disponíveis.
 
-O projeto foi construído **apenas com HTML, CSS e JavaScript puro**, sem frameworks, bibliotecas externas, etapas de build ou dependências de instalação.
+A versão atual do projeto foi construída com **ReactJS**, **Vite** e **React Router DOM**. A implementação anterior, feita apenas com HTML, CSS e JavaScript puro, foi preservada na raiz do repositório como referência do desafio anterior.
 
-> **Versão atual em React:** o desafio seguinte, que recria esta aplicação com ReactJS, está em [`estacionamento-react/`](./estacionamento-react/) e possui documentação própria em [`estacionamento-react/README.md`](./estacionamento-react/README.md).
+> A documentação detalhada da aplicação React também está disponível em [`estacionamento-react/README.md`](./estacionamento-react/README.md).
 
 ---
 
 ## Sumário
 
 - [Funcionalidades](#funcionalidades)
-- [Telas](#telas)
-- [Tecnologias e escolhas](#tecnologias-e-escolhas)
+- [Telas e rotas](#telas-e-rotas)
+- [Tecnologias](#tecnologias)
 - [Arquitetura](#arquitetura)
 - [Estrutura de arquivos](#estrutura-de-arquivos)
 - [Modelo de dados](#modelo-de-dados)
@@ -22,6 +22,7 @@ O projeto foi construído **apenas com HTML, CSS e JavaScript puro**, sem framew
 - [Roteiro de avaliação](#roteiro-de-avaliação)
 - [Critérios de avaliação atendidos](#critérios-de-avaliação-atendidos)
 - [Decisões de design e acessibilidade](#decisões-de-design-e-acessibilidade)
+- [Versão anterior](#versão-anterior)
 - [Limitações e trabalhos futuros](#limitações-e-trabalhos-futuros)
 
 ---
@@ -40,122 +41,88 @@ O projeto foi construído **apenas com HTML, CSS e JavaScript puro**, sem framew
 - Pop-up (modal) de confirmação após o cadastro.
 - Listagem das reservas cadastradas, incluindo dados fictícios iniciais.
 - Busca por placa, proprietário, apartamento, bloco, modelo, cor ou número da vaga.
-- Remoção de reservas com confirmação.
+- Remoção de reservas com confirmação em modal e feedback via toast.
 - Página de vagas disponíveis com mapa visual de todas as vagas.
 - Atualização automática da disponibilidade após cadastrar ou remover uma reserva.
 - Persistência local das reservas entre recarregamentos e navegação entre as telas.
 
 ---
 
-## Telas
+## Telas e rotas
 
-| Arquivo | Tela | Descrição |
+| Rota | Tela | Descrição |
 |---|---|---|
-| `index.html` | Cadastro de reserva | Formulário completo, resumo de disponibilidade e modal de sucesso. |
-| `vagas.html` | Vagas cadastradas | Tabela com as reservas, busca, remoção e resumo geral. |
-| `disponiveis.html` | Vagas disponíveis | Mapa visual das vagas livres e ocupadas, com indicadores percentuais. |
+| `/` | Cadastro de reserva | Formulário completo, resumo de disponibilidade e modal de sucesso. |
+| `/vagas` | Vagas cadastradas | Tabela com as reservas, busca, remoção e resumo geral. |
+| `/disponiveis` | Vagas disponíveis | Mapa visual das vagas livres e ocupadas, com indicadores percentuais. |
 
-A navegação entre as telas é feita pelo menu superior presente em todas as páginas.
+A navegação entre as telas é feita pelo menu superior com `NavLink`, mantendo o estado da aplicação por meio do `ParkingProvider`.
 
 ---
 
-## Tecnologias e escolhas
+## Tecnologias
 
-### HTML5
+- **React 18** com componentes funcionais e hooks (`useState`, `useMemo`, `useCallback`, `useEffect`, `useReducer`, `useContext`).
+- **React Router DOM 6** para navegação entre as páginas.
+- **Vite** para desenvolvimento e build.
+- **CSS3** com layout responsivo, variáveis CSS, Grid e Flexbox.
+- **localStorage** para simular a persistência de um back-end.
+- **Node.js 18+** e **npm** para instalar as dependências e executar o projeto.
 
-- Marcação semântica com `header`, `nav`, `main`, `section`, `article`, `fieldset`, `legend`, `table`, `footer`.
-- Formulário com `label`, `required`, `maxlength`, `datalist` e `select`.
-- Atributos de acessibilidade como `aria-label`, `aria-labelledby`, `aria-modal`, `aria-current` e `role="alert"`.
-- Três páginas independentes, cada uma com sua responsabilidade, compartilhando o mesmo CSS e os mesmos módulos JavaScript.
-
-### CSS3
-
-- Layout responsivo com CSS Grid e Flexbox.
-- Variáveis CSS (`:root`) para padronizar cores, sombras, raios e tipografia.
-- Media queries para adaptação em desktop, tablet e celular.
-- Estados de foco, hover, erro, sucesso, vazio e carregamento.
-- Animações discretas no modal e no toast, com respeito a `prefers-reduced-motion`.
-- Nenhum framework ou biblioteca de estilos.
-
-### JavaScript
-
-- JavaScript moderno (ES6+) com classes, `let`/`const`, arrow functions em callbacks, `Map`, `Set`, `Array.prototype.find`, `Array.prototype.some` e `Object.assign`.
-- Código organizado em módulos por responsabilidade, usando o padrão IIFE e um namespace global (`window.ParkingApp`).
-- Uso de `localStorage` para simular a persistência de um back-end.
-- Nenhuma dependência externa, CDN, fonte remota ou biblioteca de terceiros.
-
-### Por que não foram usados frameworks?
-
-O enunciado exige explicitamente o desenvolvimento com HTML, CSS e JavaScript sem frameworks. Além disso, a ausência de dependências torna o projeto:
-
-- portátil e executável sem instalação;
-- simples de avaliar;
-- independente de internet;
-- adequado para demonstrar os fundamentos de estruturação de uma aplicação.
-
-### Por que IIFE em vez de módulos ES?
-
-Os arquivos JavaScript usam o padrão IIFE com um namespace global em vez de `import`/`export`. Essa escolha permite abrir as páginas diretamente pelo protocolo `file://`, sem precisar de servidor local, evitando bloqueios de CORS que ocorrem com módulos ES em alguns navegadores.
+Não há back-end nem banco de dados; os dados fictícios são carregados na primeira execução.
 
 ---
 
 ## Arquitetura
 
-O projeto segue o padrão **MVC (Model-View-Controller)**, com responsabilidades bem separadas e alguns componentes de apoio.
+O projeto segue uma adaptação do padrão **MVVM (Model-View-ViewModel)** para React, com responsabilidades separadas:
 
 ### Model
 
-Responsável pelas entidades, regras de negócio e acesso aos dados.
+Responsável pelas entidades e pelas regras de negócio.
 
-- `Reserva`: representa uma reserva e converte os dados para JSON.
+- `Reserva`: representa uma reserva, gera identificadores e converte os dados para JSON.
 - `ReservaModel`: concentra as operações de negócio:
-  - `listar()`: retorna as reservas cadastradas;
-  - `salvar(reserva)`: valida e grava uma nova reserva;
-  - `remover(id)`: exclui uma reserva existente;
-  - `vagasDisponiveis()`, `vagasOcupadas()` e indicadores de totais.
+  - `listar(reservas)`: retorna a lista de reservas;
+  - `salvar(reservas, dados)`: valida e cria uma nova reserva;
+  - `remover(reservas, id)`: remove uma reserva existente;
+  - `vagasOcupadas(reservas)` e `vagasDisponiveis(reservas)`: calculam a disponibilidade.
+
+### Service
+
+- `StorageService`: encapsula o acesso ao `localStorage`, com tratamento de erros.
+
+### ViewModel
+
+- `ParkingContext`: centraliza o estado global da aplicação com `useReducer` e expõe:
+  - `reservas`, `totalVagas`, `totalOcupadas`, `totalDisponiveis`, `percentualDisponivel`;
+  - `vagasOcupadas`, `vagasDisponiveis`, `vagaOcupada`;
+  - `listar`, `salvar` e `remover`.
 
 ### View
 
-Responsável exclusivamente pela manipulação do DOM e pela apresentação.
+Responsável pela apresentação e pela interação com o usuário.
 
-- `CadastroView`: lê o formulário, preenche as opções de vagas, exibe erros e o modal de sucesso.
-- `ListaView`: renderiza a tabela, o estado vazio, o toast e o modal de confirmação de remoção.
-- `DisponiveisView`: desenha o mapa de vagas e atualiza os indicadores.
+- `CadastroPage`, `VagasPage` e `DisponiveisPage`.
+- Componentes reutilizáveis: `Navbar`, `Footer`, `AppLayout`, `Modal`, `Toast` e ícones SVG.
+- `AppRoutes` e `App` fazem a composição das rotas, do layout e do provider global.
 
-### Controller
-
-Responsável por intermediar a comunicação entre Model e View.
-
-- `CadastroController`: valida a placa, cria a reserva, chama o Model, registra no console e solicita o feedback à View.
-- `ListaController`: filtra as reservas, dispara a remoção e atualiza a listagem.
-- `DisponiveisController`: solicita ao Model os dados de disponibilidade e envia à View.
-
-### Componentes e serviços de apoio
-
-- `StorageService`: encapsula o acesso ao `localStorage`.
-- `Modal`: componente reutilizável de pop-up.
-- `Formatadores`: normalização de placa e formatação de números de vaga.
-- `Validador`: validação de placa e normalização de texto para busca.
-- `seed.js`: dados fictícios iniciais.
-- `pages/*.js`: inicialização de cada página, criando Model, View e Controller.
-
-### Fluxo de uma operação de cadastro
+### Fluxo de cadastro
 
 1. O usuário preenche o formulário e clica em **Salvar reserva**.
-2. A `CadastroView` captura os dados e envia ao `CadastroController`.
-3. O Controller valida a placa e cria uma instância de `Reserva`.
-4. O Controller chama `ReservaModel.salvar()`.
-5. O Model verifica duplicidade de placa e ocupação da vaga, grava a reserva e persiste no `localStorage`.
-6. O Controller executa `console.log` com os dados da reserva.
-7. A View limpa o formulário, atualiza as vagas disponíveis e exibe o modal de confirmação.
+2. `CadastroPage` envia os dados para `salvar`, exposto pelo `ParkingContext`.
+3. O ViewModel chama `ReservaModel.salvar`, que valida os campos, a placa, a duplicidade de placa e a ocupação da vaga.
+4. A reserva é adicionada ao estado global e persistida no `localStorage`.
+5. Os dados são exibidos com `console.log`.
+6. O formulário é limpo e o modal de sucesso é apresentado.
 
 ### Fluxo de remoção
 
 1. O usuário clica no ícone de remoção de uma linha.
-2. A `ListaView` abre um modal de confirmação.
-3. Confirmada a ação, o `ListaController` chama `ReservaModel.remover(id)`.
-4. O Model remove a reserva e atualiza o `localStorage`.
-5. A listagem, os indicadores e o toast são atualizados.
+2. `VagasPage` abre o modal de confirmação.
+3. Confirmada a ação, o ViewModel chama `ReservaModel.remover`.
+4. A reserva é removida do estado e do `localStorage`.
+5. A listagem, os indicadores e o toast são atualizados automaticamente.
 
 ---
 
@@ -163,38 +130,50 @@ Responsável por intermediar a comunicação entre Model e View.
 
 ```text
 desafio1/
-├── index.html
-├── vagas.html
-├── disponiveis.html
 ├── README.md
+├── estacionamento-react/
+│   ├── index.html
+│   ├── package.json
+│   ├── vite.config.js
+│   ├── README.md
+│   └── src/
+│       ├── App.jsx
+│       ├── main.jsx
+│       ├── components/
+│       │   ├── AppLayout.jsx
+│       │   ├── Footer.jsx
+│       │   ├── Icons.jsx
+│       │   ├── Modal.jsx
+│       │   ├── Navbar.jsx
+│       │   └── Toast.jsx
+│       ├── config/
+│       │   └── appConfig.js
+│       ├── context/
+│       │   └── ParkingContext.jsx
+│       ├── data/
+│       │   └── seed.js
+│       ├── models/
+│       │   ├── Reserva.js
+│       │   └── ReservaModel.js
+│       ├── pages/
+│       │   ├── CadastroPage.jsx
+│       │   ├── DisponiveisPage.jsx
+│       │   └── VagasPage.jsx
+│       ├── routes/
+│       │   └── AppRoutes.jsx
+│       ├── services/
+│       │   └── StorageService.js
+│       ├── styles/
+│       │   └── global.css
+│       └── utils/
+│           ├── Formatadores.js
+│           └── Validador.js
+├── index.html                # versão anterior em HTML/CSS/JS
+├── vagas.html                # versão anterior em HTML/CSS/JS
+├── disponiveis.html          # versão anterior em HTML/CSS/JS
 ├── css/
-│   └── style.css
-└── js/
-    ├── config.js
-    ├── components/
-    │   └── Modal.js
-    ├── controllers/
-    │   ├── CadastroController.js
-    │   ├── DisponiveisController.js
-    │   └── ListaController.js
-    ├── data/
-    │   └── seed.js
-    ├── models/
-    │   ├── Reserva.js
-    │   └── ReservaModel.js
-    ├── pages/
-    │   ├── cadastro.js
-    │   ├── disponiveis.js
-    │   └── vagas.js
-    ├── services/
-    │   └── StorageService.js
-    ├── utils/
-    │   ├── Formatadores.js
-    │   └── Validador.js
-    └── views/
-        ├── CadastroView.js
-        ├── DisponiveisView.js
-        └── ListaView.js
+│   └── style.css             # estilos da versão anterior
+└── js/                       # módulos da versão anterior
 ```
 
 ---
@@ -230,7 +209,7 @@ O estacionamento possui **40 vagas**, numeradas de 1 a 40.
 - O campo de vaga exibe apenas as vagas livres.
 - Quando não há vagas disponíveis, o select e o botão de salvar são desabilitados.
 - A remoção exige confirmação em modal.
-- Mensagens de erro são exibidas no formulário e registradas no console.
+- Mensagens de erro são exibidas no formulário.
 
 ---
 
@@ -240,46 +219,50 @@ Como o desafio é exclusivamente front-end, não há back-end nem banco de dados
 
 - as reservas são armazenadas em `localStorage` sob a chave `estacionamento.vista-verde.reservas.v1`;
 - os dados permanecem após recarregar a página ou navegar entre as telas;
-- na primeira execução, o sistema carrega **8 reservas fictícias** definidas em `js/data/seed.js`;
+- na primeira execução, o sistema carrega **8 reservas fictícias** definidas em `src/data/seed.js`;
 - se todas as reservas forem removidas, a lista vazia é preservada e os dados fictícios não retornam automaticamente;
-- caso o `localStorage` não esteja disponível, a aplicação continua funcionando em memória e registra o problema no console.
+- caso o `localStorage` não esteja disponível, a aplicação continua funcionando em memória e registra o problema no console;
+- a mesma chave é compartilhada com a versão anterior em HTML, CSS e JavaScript puro.
 
 ---
 
 ## Como executar
 
-Não há necessidade de instalar dependências, compilar ou executar scripts de build.
+A versão atual é uma aplicação React com Vite e precisa de Node.js e npm instalados.
 
-### Opção 1: abrir diretamente
+### Pré-requisitos
 
-1. Navegue até a pasta do projeto.
-2. Abra o arquivo `index.html` em um navegador moderno (Chrome, Firefox, Edge ou Safari).
+- Node.js 18 ou superior;
+- npm.
 
-### Opção 2: servidor local (recomendado)
+### Instalação e execução
 
-Na raiz do projeto, execute:
+Na raiz do repositório, execute:
 
 ```bash
-python3 -m http.server 8000
+cd estacionamento-react
+npm install
+npm run dev
 ```
 
-Depois acesse:
+O Vite exibirá no terminal o endereço local da aplicação, normalmente:
 
 ```text
-http://localhost:8000/
+http://localhost:5173/
 ```
 
-Também é possível usar qualquer outro servidor estático, como:
+### Rotas disponíveis
+
+- `http://localhost:5173/` — cadastro de reserva;
+- `http://localhost:5173/vagas` — vagas cadastradas;
+- `http://localhost:5173/disponiveis` — vagas disponíveis.
+
+### Outros comandos
 
 ```bash
-npx serve .
+npm run build     # gera a versão de produção em estacionamento-react/dist/
+npm run preview   # serve localmente a versão de produção
 ```
-
-### Páginas disponíveis
-
-- `http://localhost:8000/index.html` — cadastro de reserva;
-- `http://localhost:8000/vagas.html` — vagas cadastradas;
-- `http://localhost:8000/disponiveis.html` — vagas disponíveis.
 
 ---
 
@@ -319,11 +302,11 @@ Sugestão de fluxo para validar as funcionalidades:
 
 | Critério | Como foi atendido |
 |---|---|
-| 1. Todas as telas foram criadas | `index.html` (cadastro), `vagas.html` (listagem) e `disponiveis.html` (vagas disponíveis). |
-| 2. Utilizou HTML, CSS e JavaScript em todas as telas | Todas as páginas usam HTML semântico, o mesmo `css/style.css` e módulos JavaScript específicos. |
-| 3. Não utilizou nenhum framework | Não há frameworks, bibliotecas, CDNs ou dependências externas. |
-| 4. Métodos de listar, salvar e remover estão criados | `ReservaModel.listar()`, `ReservaModel.salvar()` e `ReservaModel.remover()`. |
-| 5. Estrutura segue um padrão de desenvolvimento | MVC com pastas separadas para Models, Views, Controllers, Services, Components, Utils e Data. |
+| Todas as telas foram criadas utilizando React | `CadastroPage`, `VagasPage` e `DisponiveisPage` são componentes React. |
+| Componentização e gerenciamento de estados | Componentes reutilizáveis e estado global com `Context + useReducer`, além de estados locais com `useState`. |
+| Uso de rotas para navegação | `BrowserRouter`, `Routes`, `Route`, `NavLink` e `Link` do React Router DOM. |
+| Métodos de listar, salvar e remover | `ReservaModel.listar`, `ReservaModel.salvar` e `ReservaModel.remover`, expostos pelo `ParkingContext`. |
+| Estrutura segue um padrão de desenvolvimento | Organização em camadas inspirada em MVVM: Model, Service, ViewModel e View. |
 
 ---
 
@@ -338,7 +321,29 @@ Sugestão de fluxo para validar as funcionalidades:
 - Formulário com labels associados, foco visível e mensagens de erro com `role="alert"`.
 - Layout responsivo com adaptação de navegação, formulário, tabela e mapa de vagas.
 - Respeito à preferência do usuário por menos animações.
-- Código sem comentários, com nomes descritivos e responsabilidades bem definidas.
+- Código com nomes descritivos e responsabilidades bem definidas.
+
+---
+
+## Versão anterior
+
+A implementação anterior, feita sem frameworks, continua disponível na raiz do repositório para consulta e comparação. Ela não é necessária para executar a versão atual em React.
+
+Para executá-la, ainda é possível abrir diretamente o arquivo `index.html` ou usar um servidor estático:
+
+```bash
+python3 -m http.server 8000
+```
+
+Depois acesse `http://localhost:8000/`.
+
+Páginas da versão anterior:
+
+- `http://localhost:8000/index.html` — cadastro de reserva;
+- `http://localhost:8000/vagas.html` — vagas cadastradas;
+- `http://localhost:8000/disponiveis.html` — vagas disponíveis.
+
+A versão anterior segue o padrão MVC, com Models, Views, Controllers, Services, Components, Utils e Data separados nas pastas `js/` e `css/`.
 
 ---
 
